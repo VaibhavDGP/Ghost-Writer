@@ -180,6 +180,8 @@ const SAVE_REPAIR_SCRIPT = ACTIVE_PLAYER_LUA + `
   challenge.sourceHash = ARGV[5]
   challenge.completedObjectiveIds = completed
   challenge.codeVersion = currentVersion + 1
+  gwRecordReplay(room, private, "REPAIR_ACCEPTED", playerId,
+    {completedObjectives=#completed}, nowMs)
 
   redis.call("SET", KEYS[4], cjson.encode(private), "KEEPTTL")
 

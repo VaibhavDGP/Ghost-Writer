@@ -1,0 +1,7 @@
+.gw-match-replay { margin: 20px 0; padding: 18px; min-width: 0; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface); color: var(--ui-text); }
+.gw-match-replay h2 { margin-top: 0; }
+.gw-replay-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.gw-replay-slider { display: grid; gap: 8px; margin: 16px 0; }
+.gw-replay-slider input { width: 100%; accent-color: var(--ui-accent); }
+.gw-replay-detail, .gw-replay-source { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; padding: 12px; background: var(--ui-inset); color: var(--ui-text); font: 12px/1.6 var(--font-code); }
+.gw-match-replay :is(input, button, summary):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }

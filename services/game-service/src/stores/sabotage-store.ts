@@ -232,6 +232,8 @@ const SCRIPT = ACTIVE_PLAYER_LUA + `
       }
 
       private.sabotage = economy
+      gwRecordReplay(room, private, "SABOTAGE_COMMITTED", playerId,
+        {functionName=p.functionName, objectiveId=p.objectiveId, cost=cost}, nowMs)
 
       redis.call(
         "SET", KEYS[1], cjson.encode(room), "KEEPTTL"

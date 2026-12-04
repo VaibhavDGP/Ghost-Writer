@@ -247,6 +247,12 @@ elseif mode == "VOTE" then
 end
 
 if changed then
+  if mode == "CALL" or mode == "VOTE" then
+    gwRecordReplay(room, private,
+      mode == "CALL" and "MEETING_CALLED" or "VOTE_CAST", playerId,
+      {meetingId=room.meeting.id,
+       targetId=mode == "VOTE" and input.targetId or cjson.null}, now)
+  end
   private.meetings = state
 
   redis.call("SET", KEYS[1], cjson.encode(room), "KEEPTTL")

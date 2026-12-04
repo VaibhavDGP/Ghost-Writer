@@ -191,6 +191,10 @@ end
 
 if changed then
   doc.revision = doc.revision + 1
+  if action == "ACQUIRE" or action == "EDIT" or action == "RELEASE" then
+    gwRecordReplay(room, private, "DOCUMENT_" .. action, playerId,
+      {functionName=p.name}, now)
+  end
   redis.call("SET", KEYS[4], cjson.encode(private), "KEEPTTL")
 end
 

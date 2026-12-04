@@ -238,6 +238,13 @@ local function gwSettleVote()
   end
 
   if changed then
+    if privateRaw then
+      local result = room.lastVoteResult or {}
+      gwRecordReplay(room, private,
+        meeting.settled and "VOTE_SETTLED" or "VOTE_REVEALED", nil,
+        {meetingId=meeting.id, outcome=result.outcome,
+         eliminatedPlayerId=result.playerId}, now)
+    end
     redis.call("SET", KEYS[1], cjson.encode(room), "KEEPTTL")
 
     if privateRaw then

@@ -172,7 +172,6 @@ export default function CodeDiffViewer({
               scrollBeyondLastLine: false,
               fontSize: 13,
               lineHeight: 21,
-              tabSize: 4,
               maxComputationTime: 2000,
             }}
           />

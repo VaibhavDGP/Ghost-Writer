@@ -38,6 +38,8 @@ The server owns the game state, validates actions, evaluates submitted repairs, 
 - [Sessions and reconnection](#sessions-and-reconnection)
 - [Repository structure](#repository-structure)
 - [Optional AI Match Review](#optional-ai-match-review)
+- [Code Diff Viewer](#code-diff-viewer)
+- [Match Event Log and Replay](#match-event-log-and-replay)
 - [Running locally](#running-locally)
 - [Configuration](#configuration)
 - [API overview](#api-overview)
@@ -700,6 +702,45 @@ The current comparison may include unsynchronized local edits; the UI
 labels this state. Diffs do not establish authorship, sabotage, or correctness.
 
 This implementation has not yet been verified end to end.
+
+## Match Event Log and Replay
+
+New matches record a bounded server-side event history inside the private
+challenge data. Events contain stable sequence IDs, Redis timestamps,
+action types, actors, selected action details and full visible-code snapshots.
+
+Recorded actions include match preparation, shared edits, function claims and
+releases, accepted repairs, committed sabotage, meeting calls, ballots,
+voting results and automatic function release. Chat text, hidden tests,
+reference solutions, session tokens and lock secrets are not included.
+
+Events are recorded inside the existing Redis Lua mutations, not by browser
+polling. Replayed requests that do not change state do not add duplicate events.
+This is an audit/replay feature, not event-sourced game-state reconstruction.
+
+The results screen fetches the history and offers Previous/Next, a slider,
+event-by-event playback, code diffs and JSON download. The final match outcome
+comes from the server's results record; final visible code is captured when
+history is fetched and is labelled separately from action events.
+
+### Access and retention
+
+- `GET /rooms/:code/history?matchId=...` requires a current room-member session.
+- History is returned only for the matching completed match during RESULTS.
+- Authorization, phase checks and history reads happen in one Redis operation.
+- The server retains at most 200 events and 2 MiB of encoded event payloads per
+  match. Older entries are removed and the UI marks partial history. Total Redis
+  JSON size also includes serialization overhead and existing challenge data.
+- Each retained event carries a complete visible-source snapshot, so a trimmed
+  log does not depend on missing earlier patches.
+- History expires with private match data and is removed by Play Again.
+- The existing 60-second results period still applies. Download before leaving.
+- In-memory browser replay is lost when the results screen unmounts; downloaded
+  JSON can be inspected separately. Importing replay files is not implemented.
+- Matches created before installation may have no history or a partial start.
+- Connection changes, judge jobs, chat and every timer adjustment are not logged.
+- Multi-player runtime behavior and rendered replay layout have not yet been
+  verified for this version.
 
 ## Running locally
 

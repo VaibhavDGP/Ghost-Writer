@@ -652,6 +652,18 @@ const START_ROOM_SCRIPT = `
       attemptAfter=0
     }
 
+    local initialEvent = cjson.encode({
+      id=1, at=nowMs, kind="MATCH_PREPARED",
+      actorId=cjson.null, actorName=cjson.null, detail={},
+      revision=challenge.serverOnly.collaboration.revision,
+      codeVersion=challenge.playerFacing.codeVersion,
+      source=challenge.playerFacing.source
+    })
+    challenge.serverOnly.replayLog = {
+      matchId=challenge.playerFacing.matchId, nextId=1,
+      events={initialEvent}, bytes=#initialEvent, dropped=0,
+      incompleteStart=false
+    }
     redis.call("SET", KEYS[3], cjson.encode(challenge.serverOnly))
 
     local ttl = redis.call("PTTL", KEYS[1])

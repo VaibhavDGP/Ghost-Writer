@@ -19,6 +19,40 @@ local function gwRenderDocument(doc, selected, selectedBody)
   return table.concat(pieces)
 end
 
+
+-- Stored only inside the private challenge. Every retained event contains
+-- a full visible-source snapshot, so removing older events is safe.
+local function gwRecordReplay(room, private, kind, actorId, detail, now)
+  local doc = private.collaboration
+  if not doc or not room.challenge then return end
+  local log = private.replayLog
+  if not log or log.matchId ~= room.challenge.matchId then
+    log = {matchId=room.challenge.matchId, nextId=0, events={}, bytes=0,
+      dropped=0, incompleteStart=true}
+    private.replayLog = log
+  end
+  local actorName = cjson.null
+  for _, player in ipairs(room.players or {}) do
+    if player.id == actorId then actorName = player.displayName break end
+  end
+  log.nextId = log.nextId + 1
+  local event = {
+    id=log.nextId, at=now, kind=kind,
+    actorId=actorId or cjson.null, actorName=actorName,
+    detail=detail or {}, revision=doc.revision,
+    codeVersion=room.challenge.codeVersion,
+    source=gwRenderDocument(doc, "*", nil)
+  }
+  local encoded = cjson.encode(event)
+  table.insert(log.events, encoded)
+  log.bytes = log.bytes + #encoded
+  while #log.events > 200 or log.bytes > 2097152 do
+    local removed = table.remove(log.events, 1)
+    log.bytes = log.bytes - #removed
+    log.dropped = log.dropped + 1
+  end
+end
+
 local function gwReleaseFunction(doc, fn)
   local lock = fn.lock
   if not lock then return end
@@ -51,7 +85,10 @@ local function gwCleanDocument(room, private, now)
 
     if lock then
       if room.phase ~= "IN_PROGRESS" or not active[lock.owner] then
+        local releasedOwner = lock.owner
         gwReleaseFunction(doc, fn)
+        gwRecordReplay(room, private, "FUNCTION_AUTO_RELEASED", releasedOwner,
+          {functionName=name}, now)
         changed = true
       elseif lock.checking and now >= lock.checking.expiresAt then
         lock.checking = nil

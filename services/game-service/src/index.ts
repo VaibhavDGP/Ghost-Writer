@@ -1,4 +1,5 @@
 import express from "express";
+import { matchHistoryRouter } from "./routes/match-history-routes.js";
 import { redis } from "./config/redis.js";
 import { roomRouter } from "./routes/room-routes.js";
 import { runRouter } from "./routes/run-routes.js";
@@ -30,6 +31,7 @@ app.get("/health", (_req, res) => {
   });
 });
 app.use("/rooms", aiReviewRouter);
+app.use("/rooms", matchHistoryRouter);
 app.use("/rooms", judgeAvailabilityRouter);
 app.use("/rooms", judgeQueueRouter);
 
