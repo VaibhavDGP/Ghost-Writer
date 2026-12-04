@@ -17,7 +17,7 @@ import {
 } from "./services/judge-availability.js";
 import { startPresenceSweeper } from "./stores/presence-store.js";
 import { attachSharedRealtime } from "./real-time.js";
-
+import { aiReviewRouter } from "./routes/ai-review-routes.js";
 const app = express();
 const PORT = 3001;
 
@@ -29,7 +29,7 @@ app.get("/health", (_req, res) => {
     service: "game-service",
   });
 });
-
+app.use("/rooms", aiReviewRouter);
 app.use("/rooms", judgeAvailabilityRouter);
 app.use("/rooms", judgeQueueRouter);
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./MatchResults.css";
-
+import AiMatchReview from "./AiMatchReview";
 export interface MatchSummary {
   matchId: string;
   winner: "CODERS" | "HACKER";
@@ -189,7 +189,12 @@ export default function MatchResults({
             </dd>
           </div>
         </dl>
-
+              <AiMatchReview
+  key={summary.matchId}
+  roomCode={roomCode}
+  matchId={summary.matchId}
+  expiresAt={summary.expiresAt}
+/>
         <h2>Your crew</h2>
 
         <ul className="gw-results-players">

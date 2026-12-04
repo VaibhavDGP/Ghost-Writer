@@ -37,6 +37,7 @@ The server owns the game state, validates actions, evaluates submitted repairs, 
 - [Code execution](#code-execution)
 - [Sessions and reconnection](#sessions-and-reconnection)
 - [Repository structure](#repository-structure)
+- [Optional AI Match Review](#optional-ai-match-review)
 - [Running locally](#running-locally)
 - [Configuration](#configuration)
 - [API overview](#api-overview)
@@ -591,6 +592,82 @@ Ghost-Writer/
 Router ordering matters. Queue handling, meeting restrictions, and shared-document submission preparation run before the final execution or repair handlers.
 
 ---
+
+## Optional AI Match Review
+
+The results screen includes an optional AI Match Review powered by a
+local Ollama model.
+
+A player can request a short recap containing:
+
+- An explanation of the recorded match outcome.
+- Observations about repairs, sabotage counts, and objective completion.
+- General practice suggestions for future matches.
+
+### How it works
+
+```text
+Results screen
+    → Authenticated game-service route
+    → Server-owned match statistics
+    → Local Ollama model
+    → Review displayed as plain text
+```
+
+The endpoint is:
+
+```text
+POST /rooms/:code/ai-review
+```
+
+It requires the existing player Bearer token and a JSON body:
+
+```json
+{
+  "matchId": "the-completed-match-id"
+}
+```
+
+Reviews are available only during the matching RESULTS phase.
+The server checks the player's session and match state before generation
+and again before returning the review.
+
+Concurrent requests for the same match share one generation promise.
+Successful reviews and generation failures are cached until results
+expire. This cache is local to the game-service process.
+
+### Local setup
+
+Install Ollama on the machine running the game service, then download:
+
+```bash
+ollama pull qwen2.5-coder:3b
+```
+
+Keep Ollama running and start Ghost Writer normally.
+
+The default model is `qwen2.5-coder:3b`. An optional `OLLAMA_MODEL`
+environment variable can select another installed local model.
+
+No cloud API key is required. The game service connects directly to
+Ollama at `127.0.0.1:11434`.
+
+### Scope and limitations
+
+- The integration code is provided; end-to-end operation and review
+  quality have not yet been verified for this version.
+- Reviews use aggregate match statistics, not code diffs or edit history.
+- The model does not receive hidden tests, reference solutions, player
+  names, session tokens, or private chat.
+- AI does not judge repairs, assign roles, or decide the winner.
+- Suggestions may be inaccurate.
+- One generation runs at a time per game-service process.
+- Generation has a 40-second timeout. A slow local model may time out.
+- New generation requires at least 45 seconds remaining in the results
+  period; request a review promptly when the results screen appears.
+- Reviews are unavailable after room expiry or replay.
+- This version does not persist reviews across server restarts.
+- Running the model consumes memory alongside Docker, Redis and the game.
 
 ## Running locally
 
