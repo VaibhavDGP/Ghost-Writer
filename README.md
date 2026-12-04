@@ -669,6 +669,38 @@ Ollama at `127.0.0.1:11434`.
 - This version does not persist reviews across server restarts.
 - Running the model consumes memory alongside Docker, Redis and the game.
 
+## Code Diff Viewer
+
+The coding workspace includes a read-only code comparison powered by
+Monaco DiffEditor.
+
+Players can:
+
+- Compare current visible code with the first snapshot seen in the workspace.
+- Save checkpoints after their local edits synchronize.
+- Select a checkpoint and inspect added, removed, and modified lines.
+- Switch between side-by-side and inline comparison.
+- Use the existing light and dark themes.
+
+The viewer uses code already available in the player's shared document.
+It does not fetch hidden tests, reference solutions, or private role data.
+
+### Checkpoint scope
+
+Up to ten checkpoints are retained in browser memory: the initial visible
+snapshot and the nine newest saved checkpoints.
+
+The initial snapshot is the code first seen by that browser, which may
+differ from the original match-start code.
+
+Checkpoints reset when the workspace unmounts, the page refreshes,
+or the room, match, or player changes. They are not a server event log.
+
+The current comparison may include unsynchronized local edits; the UI
+labels this state. Diffs do not establish authorship, sabotage, or correctness.
+
+This implementation has not yet been verified end to end.
+
 ## Running locally
 
 ### Prerequisites

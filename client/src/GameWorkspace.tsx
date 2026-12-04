@@ -13,6 +13,7 @@ import {
   useSharedDocument,
 } from "./shared-document";
 import "./GameWorkspace.css";
+import CodeDiffViewer from "./CodeDiffViewer";
 
 interface Props {
   roomCode: string;
@@ -368,6 +369,14 @@ export default function GameWorkspace({
               </span>
               <span>Official version {snapshot.codeVersion}</span>
             </div>
+
+            <CodeDiffViewer
+  key={`${roomCode}:${snapshot.matchId}:${snapshot.playerId}`}
+  source={sourceOf(snapshot)}
+  revision={snapshot.revision}
+  theme={theme}
+  hasLocalChanges={live.dirty || live.saving || !live.connected}
+/>
 
             {live.error && (
               <div className="gw-warning">
